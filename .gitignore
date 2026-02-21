@@ -1,0 +1,4 @@
+*.vcd
+*.log
+work/
+obj_dir/
