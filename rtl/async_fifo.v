@@ -5,7 +5,7 @@
 // Date: 2026-02-22
 
 module async_fifo #(
-    parameter DATA_WIDTH = 96 // TLP header width
+    parameter DATA_WIDTH = 96, // TLP header width
     parameter ADDR_WIDTH = 4
 ) (
     // Write port (clk_core domain)
@@ -25,8 +25,8 @@ localparam DEPTH = 1 << ADDR_WIDTH;
 reg [DATA_WIDTH-1:0] mem [0:DEPTH-1];
 
 // Binary and Gray-code pointers
-reg [ADDR_WIDTH-1:0] wr_ptr_bin, rd_ptr_bin;
-WIRE [ADDR_WIDTH:0] wr_ptr_gray, rd_ptr_gray;
+reg [ADDR_WIDTH:0] wr_ptr_bin, rd_ptr_bin;
+wire [ADDR_WIDTH:0] wr_ptr_gray, rd_ptr_gray;
 
 // 2-FF synchronises - one per domain
 reg [ADDR_WIDTH:0] wr_gray_sync1, wr_gray_sync2; // in rd_clk domain
@@ -53,20 +53,21 @@ assign full = (wr_ptr_gray == {~rd_gray_sync2[ADDR_WIDTH:ADDR_WIDTH-1], rd_gray_
 assign empty = (rd_ptr_gray == wr_gray_sync2);
 
 // Write logic
-always @(posedge wr_clk) begin
-    if (wr_en && !full) begin
+always @(posedge wr_clk or negedge wr_rst_n) begin
+    if (!wr_rst_n) begin
+        wr_ptr_bin <= 0;
+    end else if (wr_en && !full) begin
         mem[wr_ptr_bin[ADDR_WIDTH-1:0]] <= wr_data;
         wr_ptr_bin <= wr_ptr_bin + 1;
     end
 end
 
-always @(posedge wr_clk or negedge wr_rst_n) 
-    if (!wr_rst_n) wr_ptr_bin <= 0;
-
 // Read logic
-always @(posedge rd_clk) begin
-    if (rd_en && !empty) begin
-        rd_data <= mem[rd_ptr_bin[ADDR_WIDTH-1:0]];
+always @(posedge rd_clk or negedge rd_rst_n) begin
+    if (!rd_rst_n) begin
+        rd_ptr_bin <= 0;
+    end else if (rd_en && !empty) begin
+        rd_data    <= mem[rd_ptr_bin[ADDR_WIDTH-1:0]];
         rd_ptr_bin <= rd_ptr_bin + 1;
     end
 end

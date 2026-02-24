@@ -49,9 +49,10 @@ module credit_fsm (
             end
             if (state == SEND) begin
                 case (tlp_class)
-                    2'd0: p_cnt <= p_cnt - 8'd1; 
-                    2'd1: np_cnt <= np_cnt - 8'd1;
-                    2'd2: cpl_cnt <= cpl_cnt - 8'd1;
+                    2'd0: p_cnt     <= p_cnt    - 8'd1; 
+                    2'd1: np_cnt    <= np_cnt   - 8'd1;
+                    2'd2: cpl_cnt   <= cpl_cnt  - 8'd1;
+                    default: p_cnt  <= p_cnt;
                 endcase
             end
         end
@@ -65,15 +66,16 @@ module credit_fsm (
             IDLE: next_state = send_req ? CHECK_CREDIT : IDLE;
             CHECK_CREDIT: begin
                 case(tlp_class)
-                2'd0: next_state = (p_cnt > 0) ? SEND: STALL_STATE;
-                2'd1: next_state = (np_cnt > 0) ? SEND: STALL_STATE;
-                2'd2: next_state = (cpl_cnt > 0) ?  SEND: STALL_STATE;
+                2'd0: next_state = (p_cnt   > 0) ?  SEND : STALL_STATE;
+                2'd1: next_state = (np_cnt  > 0) ?  SEND : STALL_STATE;
+                2'd2: next_state = (cpl_cnt > 0) ?  SEND : STALL_STATE;
                 default: next_state = STALL_STATE;
                 endcase
             end
             SEND: next_state = update_valid ? UPDATE_CREDIT : IDLE;
             UPDATE_CREDIT: next_state = IDLE;
             STALL_STATE: next_state = IDLE;
+            default: next_state = IDLE;
         endcase
     end
 

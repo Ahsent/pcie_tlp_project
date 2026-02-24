@@ -4,9 +4,12 @@
 /// Auther: Hussin Abdullah
 // Date: 2026-02-21
 
+/* verilator lint_off UNUSEDPARAM */
 module tlp_encoder #(
     parameter DATA_WIDTH = 64 // 64 or 128 bits
 ) (
+/* verilator lint_on UNUSEDPARAM */
+
     input wire clk_core,
     input wire rst_n,
     // TLP fields in
@@ -29,12 +32,17 @@ module tlp_encoder #(
             tlp_header <= 96'h0;
             valid_out <= 1'b0;
         end else if (valid_in) begin
-            tlp_header[95:80] <= {tlp_fmt, tlp_type, 1'b0, traffic_class, 4'b0, length_dw[9:0]};
-            tlp_header[79:64] <= requester_id;          // DW1 upper
-            tlp_header[63:56] <= tag;                   // DW1 mid
-            tlp_header[55:48] <= byte_enables;          // DW1 lower
-            tlp_header[47:16] <= address;               // DW2 address
-            tlp_header[15:0]  <= 16'h0;                 
+            tlp_header[95:94] <= tlp_fmt;
+            tlp_header[93:89] <= tlp_type;
+            tlp_header[88]    <= 1'b0;
+            tlp_header[87:85] <= traffic_class;
+            tlp_header[84:80] <= 5'b0;
+            tlp_header[73:64] <= length_dw[9:0];
+            tlp_header[79:64] <= requester_id;
+            tlp_header[63:56] <= tag;
+            tlp_header[55:48] <= byte_enables;
+            tlp_header[47:16] <= address;
+            tlp_header[15:0]  <= 16'h0;
             valid_out <= 1'b1;
         end else begin
             valid_out <= 1'b0;

@@ -25,6 +25,7 @@ module tlp_decoder (
             {requester_id, tag, byte_enables, address} <= 0;
             valid_out <= 0; decode_err <= 0;
         end else if (valid_in) begin
+            decode_err <= tlp_header[88] | (|tlp_header[87:80]) | (|tlp_header[15:0]);
             tlp_fmt         <= tlp_header[95:94];
             tlp_type        <= tlp_header[93:89];
             length_dw       <= tlp_header[73:64];
